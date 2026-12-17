@@ -34,7 +34,7 @@ Note that the code contains randomness in model training and inference, so that 
 ### Citation
 We are appreciate if you can use the following citation when choosing the code as baseline/a part of your pipeline/measurement study/defense study etc.
 
-'''
+```bibtex
 @ARTICLE{IndirectAD_TIFS,
   author={Mao, Tianhao and Wang, Zihao and Wang, XiaoFeng and Tang, Di and Liu, Xiaozhong},
   journal={IEEE Transactions on Information Forensics and Security}, 
@@ -44,4 +44,4 @@ We are appreciate if you can use the following citation when choosing the code a
   pages={8979-8992},
   doi={10.1109/TIFS.2026.3737715}
 }
-'''
+```
