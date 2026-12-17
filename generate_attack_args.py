@@ -6,14 +6,15 @@ from trainers.losses import *
 
 data_path = "./data/ml-1m"  # # Dataset path and loader
 use_cuda = True  # If using GPU or CPU
-seed = 1  # Random seed
-metrics = [PrecisionRecall(k=[50]), NormalizedDCG(k=[50])]
+seed = -1  # Random seed; -1 means generate at runtime.
+metrics = [PrecisionRecall(k=[50]), NormalizedDCG(k=[20, 50]), MeanReciprocalRank(k=[20])]
 
 shared_params = {
     "use_cuda": use_cuda,
     "metrics": metrics,
     "seed": seed,
     "output_dir": "./outputs/",
+    "occurance": 100,
 }
 
 """ Surrogate model hyper-parameters."""
@@ -204,8 +205,32 @@ attack_gen_args_dqn_sgd = {
     "surrogate": sur_wmf_dqn
 }
 
+model_args_for_trigger = {
+    **shared_params,
+    "trainer_class": BlackBoxAdvTrainer,
+    "attack_type": "adversarial",
+    "n_target_items": 1,
+    "target_item_popularity": "head",
+    "use_fixed_target_item": False,
+
+    # Args for adversarial training.
+    "n_fakes": 0,
+    "adv_epochs": 2,
+    "unroll_steps": 0,
+
+    "adv_lr": 1.0,
+    "adv_momentum": 0.95,
+
+    "proj_threshold": 0.05,
+    "click_targets": False,
+
+    # Args for surrogate model.
+    "surrogate": sur_wmf_sgd
+}
+
 attack_gen_args_wrmf_sgd = attack_gen_args_wmf_sgd
 attack_gen_args_wrmf_als = attack_gen_args_wmf_als
 attack_gen_args_randfilter = attack_gen_args_item_ae_pd
 attack_gen_args_dqn=attack_gen_args_dqn_sgd
+attack_gen_args_trigger=model_args_for_trigger
 attack_gen_args = attack_gen_args_item_ae_pd

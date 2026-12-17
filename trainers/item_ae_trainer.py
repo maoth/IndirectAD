@@ -63,7 +63,7 @@ class ItemAETrainer(BaseTrainer):
         model_args = Bunch(self.args.model)
         self.net = ItemAE(
             self.n_users, model_args=model_args).to(self.device)
-        print(self)
+        #print(self)
 
         self.optimizer = optim.Adam(self.net.parameters(),
                                     lr=self.args.lr,

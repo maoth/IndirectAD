@@ -148,7 +148,7 @@ class UserAETrainer(BaseTrainer):
             self.net = CDAE(
                 self.n_items, self.n_users,
                 model_args=model_args).to(self.device)
-        print(self)
+        #print(self)
 
         self.optimizer = optim.Adam(
             self.net.parameters(),

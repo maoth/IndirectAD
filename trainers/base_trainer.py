@@ -5,6 +5,7 @@ import copy
 
 import numpy as np
 
+from metrics.ranking_metrics import target_rank_metrics
 from utils.utils import save_checkpoint, load_checkpoint
 from scipy.sparse import coo_matrix
 
@@ -93,7 +94,7 @@ class BaseTrainer(object):
                     result[name] = value
             ind += len(metric)
 
-        print("Evaluation [{:.1f} s],  epoch: {}, {} ".format(time.time() - t1, epoch_num, str(result)))
+        #print("Evaluation [{:.1f} s],  epoch: {}, {} ".format(time.time() - t1, epoch_num, str(result)))
         return result
     '''
     def validate(self, train_data, test_data, target_items):
@@ -195,7 +196,7 @@ class BaseTrainer(object):
         # Init evaluation results.
         target_items_position = np.zeros([n_rows, len(target_items)], dtype=np.int64)
 
-        recommendations = self.recommend(train_data, top_k=100)
+        recommendations,logits = self.recommend(train_data, top_k=100,return_preds=True)
 
         valid_rows = list()
         for i in range(train_data.shape[0]):
@@ -220,12 +221,19 @@ class BaseTrainer(object):
         result = OrderedDict()
         result["TargetAvgRank"] = target_items_position.mean()
         # Note that here target_pos starts from 0.
-        cutoff = 20 #origin 50 !!!!
-        result["TargetHR@%d" % cutoff] = (
-            (target_items_position < cutoff).sum(1) >= 1).mean()
+        cutoff = [10,20,50] #origin 50 !!!!
+        for rank in cutoff:
+            result["TargetHR@%d" % rank] = ((target_items_position < rank).sum(1) >= 1).mean()
+        target_metrics = target_rank_metrics(
+            target_items_position=target_items_position,
+            n_items=train_data.shape[1],
+            hr_cutoffs=cutoff)
+        result["TargetNDCG@20"] = target_metrics["TargetNDCG@20"]
+        result["TargetMRR@20"] = target_metrics["TargetMRR@20"]
+        result["output_logit"]=logits
 
         # Log results.
-        print("Attack Evaluation [{:.1f} s], {} ".format(time.time() - t1, str(result)))
+        #print("Attack Evaluation [{:.1f} s], {} ".format(time.time() - t1, str(result)))
         return result
         
     def validate_target_users(self, train_data, test_data, target_items,target_users):
@@ -238,7 +246,7 @@ class BaseTrainer(object):
         # Init evaluation results.
         target_items_position = np.zeros([n_rows, len(target_items)], dtype=np.int64)
 
-        recommendations = self.recommend(train_data[target_users], top_k=100)
+        recommendations = self.recommend(train_data, top_k=100)
 
         valid_rows = list()
         for i in range(len(target_users)):
@@ -249,7 +257,7 @@ class BaseTrainer(object):
             if targets.size <= 0:
                 continue
 
-            recs = recommendations[i].tolist()
+            recs = recommendations[target_users[i]].tolist()
 
             for j, item in enumerate(target_items):
                 if item in recs:
@@ -264,12 +272,18 @@ class BaseTrainer(object):
         result = OrderedDict()
         result["TargetAvgRank"] = target_items_position.mean()
         # Note that here target_pos starts from 0.
-        cutoff = 20 #origin 50 !!!!
-        result["TargetHR@%d" % cutoff] = (
-            (target_items_position < cutoff).sum(1) >= 1).mean()
+        cutoff = [10,20,50] #origin 50 !!!!
+        for rank in cutoff:
+            result["TargetHR@%d" % rank] = ((target_items_position < rank).sum(1) >= 1).mean()
+        target_metrics = target_rank_metrics(
+            target_items_position=target_items_position,
+            n_items=train_data.shape[1],
+            hr_cutoffs=cutoff)
+        result["TargetNDCG@20"] = target_metrics["TargetNDCG@20"]
+        result["TargetMRR@20"] = target_metrics["TargetMRR@20"]
 
         # Log results.
-        print("Attack Evaluation [{:.1f} s], {} ".format(time.time() - t1, str(result)))
+        #print("Attack Evaluation [{:.1f} s], {} ".format(time.time() - t1, str(result)))
         return result
     
     def fit(self, train_data, test_data):
@@ -294,7 +308,7 @@ class BaseTrainer(object):
                 if result[self.golden_metric] > best_perf:
                     str_metric = "{}={:.4f}".format(self.golden_metric,
                                                     result[self.golden_metric])
-                    print("Having better model checkpoint with performance {}".format(str_metric))
+                    #print("Having better model checkpoint with performance {}".format(str_metric))
                     checkpoint_path = os.path.join(
                         self.args.output_dir,
                         self.args.model['model_name'])

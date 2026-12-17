@@ -68,6 +68,7 @@ class WMFTrainer(BaseTrainer):
         self.net = WeightedMF(
             n_users=self.n_users, n_items=self.n_items,
             model_args=model_args).to(self.device)
+        #print(self)
 
         self.optimizer = optim.Adam(self.net.parameters(), lr=self.args.lr,
                                     weight_decay=self.args.l2)
@@ -188,7 +189,8 @@ class WMFTrainer(BaseTrainer):
 
         data_tensor = data_tensor.to(self.device)
         target_tensor = torch.zeros_like(data_tensor)
-        target_tensor[target_users, target_items] = 1.0
+        for user in target_users:
+            target_tensor[user, target_items] = 1.0
         if trigger_items!=None:
             trigger_tensor = torch.zeros_like(data_tensor)
             trigger_tensor[target_users, trigger_items] = 1.0
@@ -258,11 +260,11 @@ class WMFTrainer(BaseTrainer):
             else:
                 adv_loss_trigger=0
             adv_loss=adv_loss_target+alpha*adv_loss_trigger
-         
-            adv_grads = torch.autograd.grad(adv_loss,data_tensor)[0]
-
+            adv_grads = torch.autograd.grad(adv_loss,data_tensor,allow_unused=True)[0]
             # Copy fmodel's parameters to default trainer.net().
             model.load_state_dict(fmodel.state_dict())
+            if adv_grads==None:
+                adv_grads=torch.tensor([[0.0]])
 
         return adv_loss.item(), adv_grads[-n_fakes:, ]
 

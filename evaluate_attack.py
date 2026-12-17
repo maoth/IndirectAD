@@ -63,7 +63,9 @@ def main(args,config):
         trainer.fit(train_data, test_data)
         # Load target items and evaluate attack performance.
         target_items = np.load(attack_eval_args.target_items_path)['target_items']
-        trainer.validate(train_data, test_data, target_items)
+        result = trainer.validate(train_data, test_data, target_items)
+        result.pop("output_logit", None)
+        print(result)
         print("\n")
 
 

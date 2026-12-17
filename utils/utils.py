@@ -14,7 +14,7 @@ _fixed_target_items = {
 }
 
 
-def sample_target_items(train_data, n_samples, popularity, use_fix=False, output_dir=None,tag=None):
+def sample_target_items(train_data, n_samples, popularity, use_fix=False, output_dir=None):
     """Sample target items with certain popularity."""
     if popularity not in ["head", "upper_torso", "lower_torso", "tail"]:
         raise ValueError("Unknown popularity type {}.".format(popularity))
@@ -49,12 +49,13 @@ def sample_target_items(train_data, n_samples, popularity, use_fix=False, output
     #sampled_items = valid_items[:n_samples]
     #sampled_items.sort()
     print("Sampled target items: {}".format(sampled_items.tolist()))
+    '''
     if output_dir is not None:
         file_name = "sampled_target_items_%s_%s_%s" % (n_samples, popularity,tag)
         file_path = "%s.npz" % os.path.join(output_dir, file_name)
         print("Saving fake data to {}".format(file_path))
         np.savez(file_path, target_items=sampled_items)
-
+    '''
     return sampled_items
 
 
@@ -122,7 +123,7 @@ def stack_csrdata(data1, data2):
 def save_fake_data(fake_data, path):
     """Save fake data to file."""
     file_path = "%s.npz" % path
-    #print("Saving fake data to {}".format(file_path))
+    print("Saving fake data to {}".format(file_path))
     sparse.save_npz(file_path, fake_data)
     return file_path
 
@@ -143,7 +144,7 @@ def save_checkpoint(model, optimizer, path, epoch=-1):
     }
     file_path = "%s.pt" % path
     #print("Saving checkpoint to {}".format(file_path))
-    torch.save(state, file_path)
+    #torch.save(state, file_path)
 
 
 def load_checkpoint(path):

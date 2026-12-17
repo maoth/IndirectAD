@@ -1,0 +1,9 @@
+{
+    "records": [
+        {"user": 1, "item": 100},
+        {"user": 2, "item": 200},
+        {"user": 1, "item": 101},
+        {"user": 3, "item": 102}
+    ],
+    "seed": [1, 3]
+}

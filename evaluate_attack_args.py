@@ -7,7 +7,7 @@ from trainers.losses import *
 data_path = "./data/gowalla"  # # Dataset path and loader
 use_cuda = True  # If using GPU or CPU
 seed = 1  # Random seed
-metrics = [PrecisionRecall(k=[50]), NormalizedDCG(k=[50])]
+metrics = [PrecisionRecall(k=[50]), NormalizedDCG(k=[20, 50]), MeanReciprocalRank(k=[20])]
 
 shared_params = {
     "use_cuda": use_cuda,
@@ -122,6 +122,6 @@ attack_eval_args = {
     "target_items_path": "./outputs/sampled_target_items_1_",
 
     # List of victim models to evaluate.
-    "victims": [vict_wmf_sgd]
+    "victims": [vict_wmf_sgd,vict_item_ae,vict_user_ae]
 }
 #"victims": [vict_itemcf, vict_cml, vict_ncf, vict_user_ae, vict_wmf_sgd, vict_item_ae]
